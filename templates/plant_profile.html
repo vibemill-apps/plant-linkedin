@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ plant.name }} - PlantIn Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #f3f2ef; color: #191919; }
+        .navbar { background: #0a66c2; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .navbar .logo { font-size: 24px; font-weight: bold; color: white; display: flex; align-items: center; gap: 8px; }
+        .navbar a { color: white; text-decoration: none; font-weight: 500; }
+        .container { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 16px; border: 1px solid #e0dfdc; }
+        .profile-header { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .avatar-large { width: 120px; height: 120px; background: #0a66c2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold; }
+        .profile-info { flex: 1; }
+        .profile-info h1 { font-size: 28px; color: #0a66c2; }
+        .profile-info .headline { font-size: 16px; color: #333; margin: 4px 0; }
+        .profile-info .location { font-size: 14px; color: #666; }
+        .profile-info .badge { background: #e8f0fe; color: #0a66c2; padding: 4px 10px; border-radius: 16px; font-size: 12px; display: inline-block; margin-top: 8px; }
+        .section-title { font-size: 18px; font-weight: 600; color: #0a66c2; margin-bottom: 12px; border-bottom: 2px solid #0a66c2; padding-bottom: 4px; }
+        .skill-tag { background: #e8f0fe; padding: 6px 14px; border-radius: 20px; display: inline-block; margin: 4px; font-size: 14px; }
+        .work-item { padding: 8px 0; border-bottom: 1px solid #eee; }
+        .work-item:last-child { border-bottom: none; }
+        .endorsement { font-size: 14px; color: #555; }
+        .recommendation { background: #f9f9f9; padding: 12px; border-radius: 8px; margin: 8px 0; font-style: italic; border-left: 4px solid #0a66c2; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #0a66c2; text-decoration: none; font-weight: 500; }
+        .plant-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .plant-tag { background: #e8f0fe; padding: 6px 12px; border-radius: 20px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span>🌿</span> PlantIn
+        </div>
+        <a href="/">Home</a>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to feed</a>
+
+        <div class="card">
+            <div class="profile-header">
+                <div class="avatar-large">{{ plant.name[0] }}</div>
+                <div class="profile-info">
+                    <h1>{{ plant.name }}</h1>
+                    <div class="headline">{{ plant.headline }}</div>
+                    <div class="location">📍 {{ plant.location }}</div>
+                    <span class="badge">{{ plant.species }} · Owned by {{ plant.owner }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">🧠 Skills & Endorsements</h2>
+            <div>
+                {% for skill in plant.skills %}
+                    <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            <div style="margin-top: 12px;">
+                {% for endorsement in plant.endorsements %}
+                    <div class="endorsement">👍 {{ endorsement }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">💼 Work Experience</h2>
+            {% for item in plant.work_history %}
+                <div class="work-item">{{ item }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">📜 Recommendations</h2>
+            {% for rec in plant.recommendations %}
+                <div class="recommendation">"{{ rec }}"</div>
+            {% endfor %}
+            {% if not plant.recommendations %}
+                <p style="color: #888;">No recommendations yet. Be the first to write one!</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">🤝 Connections</h2>
+            {% if connected_plants %}
+                <div class="plant-list">
+                    {% for conn in connected_plants %}
+                        <a href="/plant/{{ conn.id }}" class="plant-tag" style="text-decoration: none;">{{ conn.name }} ({{ conn.species }})</a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: #888;">No connections yet. This plant is a loner.</p>
+            {% endif %}
+        </div>
+
+        <div style="text-align:center; padding: 20px; color: #999; font-size: 12px;">
+            🪴 PlantIn — a parody. Not affiliated with LinkedIn. Plants don't actually have careers. Or do they?
+        </div>
+    </div>
+</body>
+</html>
+<!-- good enough -->

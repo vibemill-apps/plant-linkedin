@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - PlantIn</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #f3f2ef; color: #191919; }
+        .navbar { background: #0a66c2; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .navbar .logo { font-size: 24px; font-weight: bold; color: white; display: flex; align-items: center; gap: 8px; }
+        .navbar a { color: white; text-decoration: none; font-weight: 500; }
+        .container { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 16px; border: 1px solid #e0dfdc; }
+        .result-item { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .result-item:last-child { border-bottom: none; }
+        .avatar { width: 56px; height: 56px; background: #0a66c2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; }
+        .result-info h3 { margin: 0; }
+        .result-info h3 a { color: #0a66c2; text-decoration: none; }
+        .result-info .headline { font-size: 14px; color: #555; }
+        .result-info .species { font-size: 12px; color: #888; }
+        .empty-state { text-align: center; padding: 40px; color: #888; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #0a66c2; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span>🌿</span> PlantIn
+        </div>
+        <a href="/">Home</a>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back-link">← Back to feed</a>
+        <div class="card">
+            <h2>🔍 Search results for "{{ query }}"</h2>
+            {% if results %}
+                {% for plant in results %}
+                <div class="result-item">
+                    <div class="avatar">{{ plant.name[0] }}</div>
+                    <div class="result-info">
+                        <h3><a href="/plant/{{ plant.id }}">{{ plant.name }}</a></h3>
+                        <div class="headline">{{ plant.headline }}</div>
+                        <div class="species">{{ plant.species }} · {{ plant.location }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>🌱 No plants found matching "{{ query }}".</p>
+                    <p>Try searching for a species, skill, or name.</p>
+                </div>
+            {% endif %}
+        </div>
+        <div style="text-align:center; padding: 20px; color: #999; font-size: 12px;">
+            🪴 PlantIn — a parody.
+        </div>
+    </div>
+</body>
+</html>
