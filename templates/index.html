@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlantIn - LinkedIn for Plants</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background: #f3f2ef; color: #191919; }
+        .navbar {
+            background: #0a66c2;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .navbar .logo span { font-size: 28px; }
+        .navbar .search-box {
+            flex: 1;
+            max-width: 400px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+        }
+        .navbar a { color: white; text-decoration: none; font-weight: 500; }
+        .container { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e0dfdc;
+        }
+        .card h2, .card h3 { color: #0a66c2; }
+        .btn {
+            background: #0a66c2;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #004182; }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #0a66c2;
+            color: #0a66c2;
+        }
+        .btn-outline:hover { background: #e8f0fe; }
+        .plant-badge {
+            background: #e8f0fe;
+            color: #0a66c2;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .post {
+            border-bottom: 1px solid #e0dfdc;
+            padding: 16px 0;
+        }
+        .post:last-child { border-bottom: none; }
+        .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .post-header .avatar {
+            width: 48px; height: 48px;
+            background: #0a66c2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .post-header .name { font-weight: 600; }
+        .post-header .timestamp { font-size: 12px; color: #666; }
+        .post-content { margin: 8px 0; }
+        .post-actions { display: flex; gap: 16px; }
+        .post-actions a { text-decoration: none; color: #666; font-size: 14px; font-weight: 500; }
+        .post-actions a:hover { color: #0a66c2; }
+        .flash-msg { background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 16px; }
+        .plant-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .plant-tag { background: #e8f0fe; padding: 6px 12px; border-radius: 20px; font-size: 13px; display: inline-block; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 4px; }
+        .form-group textarea, .form-group select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        .empty-state { text-align: center; padding: 40px; color: #888; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <span>🌿</span> PlantIn
+        </div>
+        <form action="/search" method="GET" style="flex:1; max-width:400px;">
+            <input type="text" name="q" class="search-box" placeholder="Search plants, skills, species...">
+        </form>
+        <a href="/">Home</a>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="flash-msg">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>📝 Share a milestone</h2>
+            <form action="/post/new" method="POST">
+                <div class="form-group">
+                    <label for="plant_id">Post as:</label>
+                    <select name="plant_id" id="plant_id" required>
+                        <option value="">-- Select your plant --</option>
+                        {% for pid, plant in plants.items() %}
+                            <option value="{{ pid }}">{{ plant.name }} ({{ plant.species }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="content">What's new?</label>
+                    <textarea name="content" id="content" rows="3" placeholder="Just grew a new leaf!" required></textarea>
+                </div>
+                <button type="submit" class="btn">Post Growth Update</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>🌱 Recent Growth Updates</h2>
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post">
+                    <div class="post-header">
+                        <div class="avatar">{{ post.author_name[0] }}</div>
+                        <div>
+                            <div class="name">{{ post.author_name }}</div>
+                            <div class="timestamp">{{ post.timestamp }}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">{{ post.content }}</div>
+                    <div class="post-actions">
+                        <a href="/like/{{ post.id }}">👍 {{ post.likes }} Like</a>
+                        <a href="#">💬 Comment</a>
+                        <a href="#">🔁 Repot</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>🌱 No updates yet. Be the first to post a growth milestone!</p>
+                    <p style="font-size: 12px;">Your fern's promotion announcement awaits.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>🌿 All Plants on PlantIn</h2>
+            <div class="plant-list">
+                {% for pid, plant in plants.items() %}
+                    <a href="/plant/{{ pid }}" class="plant-tag" style="text-decoration: none;">{{ plant.name }} ({{ plant.species }})</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="text-align:center; padding: 20px; color: #999; font-size: 12px;">
+            🪴 PlantIn — a parody. Not affiliated with LinkedIn. Plants don't actually have careers. Or do they?
+        </div>
+    </div>
+</body>
+</html>
+<!-- good enough -->
